@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Role } from './roles.decorator';
+import { randomUUID } from 'crypto';
 
 export interface TokenPayload {
   sub: number;
@@ -23,11 +24,12 @@ export class TokenService {
   }
 
   signRefresh(payload: TokenPayload): Promise<string> {
-    return this.jwt.signAsync(payload, {
-      secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
-      expiresIn: '7d',
-    });
-  }
+  return this.jwt.signAsync(payload, {
+    secret: this.config.getOrThrow<string>('JWT_REFRESH_SECRET'),
+    expiresIn: '7d',
+    jwtid: randomUUID(),
+  });
+}
 
   verifyAccess(token: string): Promise<TokenPayload> {
     return this.jwt.verifyAsync<TokenPayload>(token, {

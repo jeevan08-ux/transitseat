@@ -59,6 +59,7 @@ A hold expires after 10 minutes. The expiry is checked again at payment time, so
 | Confirmation email builder | Done, unit tested |
 | Request-level tests for validation and error format | Done |
 | Database schema and migrations (Prisma + MySQL) | Planned |
+| Auth service logic (register, login, refresh rotation, logout) | Done, unit tested |
 | Register, login, refresh and logout endpoints | Planned |
 | Bus, route and schedule management | Planned |
 | Trip generation job, trip search, seat map | Planned |

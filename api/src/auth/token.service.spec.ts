@@ -37,4 +37,10 @@ describe('TokenService', () => {
     const tampered = [header, payload + 'a', signature].join('.');
     await expect(tokens.verifyAccess(tampered)).rejects.toThrow();
   });
+
+  it('gives every refresh token its own id', async () => {
+    const a = await tokens.signRefresh({ sub: 7, role: 'CUSTOMER' });
+    const b = await tokens.signRefresh({ sub: 7, role: 'CUSTOMER' });
+    expect(a).not.toBe(b);
+  });
 });
