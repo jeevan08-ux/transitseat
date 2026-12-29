@@ -62,6 +62,7 @@ A hold expires after 10 minutes. The expiry is checked again at payment time, so
 | Auth service logic (register, login, refresh rotation, logout) | Done, unit tested |
 | Register, login, refresh and logout endpoints | Planned |
 | Bus, route and schedule management | Planned |
+| Trip generation logic (idempotent, 30-day window, price snapshot) | Done, unit tested |
 | Trip generation job, trip search, seat map | Planned |
 | Booking service logic (hold, confirm, cancel, expiry) | Done, unit tested |
 | Seat hold, mock payment, booking, cancellation | Planned |
