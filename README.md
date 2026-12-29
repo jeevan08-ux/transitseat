@@ -61,6 +61,7 @@ A hold expires after 10 minutes. The expiry is checked again at payment time, so
 | Database schema and migrations (Prisma + MySQL) | Planned |
 | Auth service logic (register, login, refresh rotation, logout) | Done, unit tested |
 | Register, login, refresh and logout endpoints | Planned |
+| Bus, route and schedule rules (ownership, validation, clash check) | Done, unit tested |
 | Bus, route and schedule management | Planned |
 | Trip generation logic (idempotent, 30-day window, price snapshot) | Done, unit tested |
 | Trip generation job, trip search, seat map | Planned |
