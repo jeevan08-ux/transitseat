@@ -63,6 +63,7 @@ A hold expires after 10 minutes. The expiry is checked again at payment time, so
 | Register, login, refresh and logout endpoints | Planned |
 | Bus, route and schedule management | Planned |
 | Trip generation job, trip search, seat map | Planned |
+| Booking service logic (hold, confirm, cancel, expiry) | Done, unit tested |
 | Seat hold, mock payment, booking, cancellation | Planned |
 | Hold expiry job, email sending | Planned |
 | Angular app | Planned |
