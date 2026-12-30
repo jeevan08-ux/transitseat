@@ -64,6 +64,7 @@ A hold expires after 10 minutes. The expiry is checked again at payment time, so
 | Bus, route and schedule rules (ownership, validation, clash check) | Done, unit tested |
 | Bus, route and schedule management | Planned |
 | Trip generation logic (idempotent, 30-day window, price snapshot) | Done, unit tested |
+| Trip search rules (India date window, paging) and seat map builder | Done, unit tested |
 | Trip generation job, trip search, seat map | Planned |
 | Booking service logic (hold, confirm, cancel, expiry) | Done, unit tested |
 | Seat hold, mock payment, booking, cancellation | Planned |
