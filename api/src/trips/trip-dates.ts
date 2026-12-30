@@ -1,21 +1,21 @@
-const IST_OFFSET_MIN = 330; // India time is UTC+5:30, no daylight saving
+const IST_OFFSET_MIN = 330; 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface PlannedTrip {
-  tripDate: string; // calendar date in IST, "2026-12-16"
-  departureAt: Date; // stored in UTC
-  arrivalAt: Date; // stored in UTC
+  tripDate: string; 
+  departureAt: Date; 
+  arrivalAt: Date; 
 }
 
 export interface PlanTripsInput {
-  daysOfWeek: number[]; // 0 = Sunday ... 6 = Saturday
-  departureTime: string; // "22:00", India time
+  daysOfWeek: number[]; 
+  departureTime: string; 
   durationMinutes: number;
   from?: Date;
   horizonDays?: number;
 }
 
-function istDateString(d: Date): string {
+export function istDateString(d: Date): string {
   return new Date(d.getTime() + IST_OFFSET_MIN * 60000)
     .toISOString()
     .slice(0, 10);
@@ -32,7 +32,6 @@ export function planTrips(input: PlanTripsInput): PlannedTrip[] {
   const [hours, minutes] = departureTime.split(':').map(Number);
   const minutesIntoDay = hours * 60 + minutes;
 
-  // Midnight (UTC) of the first calendar day, as seen in India
   const [y, m, d] = istDateString(from).split('-').map(Number);
   const startDay = Date.UTC(y, m - 1, d);
 
@@ -44,7 +43,7 @@ export function planTrips(input: PlanTripsInput): PlannedTrip[] {
     const departureAt = new Date(
       day.getTime() + (minutesIntoDay - IST_OFFSET_MIN) * 60000,
     );
-    if (departureAt <= from) continue; // already left
+    if (departureAt <= from) continue;
 
     trips.push({
       tripDate: day.toISOString().slice(0, 10),
