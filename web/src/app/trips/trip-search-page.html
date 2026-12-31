@@ -1,0 +1,95 @@
+<section class="space-y-6">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate
+    class="grid gap-4 rounded border border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-6">
+    <div>
+      <label for="from" class="mb-1 block text-sm text-slate-700">From</label>
+      <input id="from" type="text" formControlName="from" autocomplete="off"
+        class="w-full rounded border border-slate-300 px-3 py-2" />
+      @if (form.controls.from.touched && form.controls.from.invalid) {
+        <p class="mt-1 text-sm text-red-600">Enter a city.</p>
+      }
+    </div>
+
+    <div>
+      <label for="to" class="mb-1 block text-sm text-slate-700">To</label>
+      <input id="to" type="text" formControlName="to" autocomplete="off"
+        class="w-full rounded border border-slate-300 px-3 py-2" />
+      @if (form.controls.to.touched && form.controls.to.invalid) {
+        <p class="mt-1 text-sm text-red-600">Enter a city.</p>
+      }
+    </div>
+
+    <div>
+      <label for="date" class="mb-1 block text-sm text-slate-700">Date</label>
+      <input id="date" type="date" formControlName="date" [min]="minDate" [max]="maxDate"
+        class="w-full rounded border border-slate-300 px-3 py-2" />
+      @if (form.controls.date.touched && form.controls.date.invalid) {
+        <p class="mt-1 text-sm text-red-600">Choose a date.</p>
+      }
+    </div>
+
+    <div>
+      <label for="busType" class="mb-1 block text-sm text-slate-700">Bus type</label>
+      <select id="busType" formControlName="busType"
+        class="w-full rounded border border-slate-300 px-3 py-2">
+        <option value="">Any</option>
+        <option value="SEATER">Seater</option>
+        <option value="SLEEPER">Sleeper</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="sort" class="mb-1 block text-sm text-slate-700">Sort by</label>
+      <select id="sort" formControlName="sort"
+        class="w-full rounded border border-slate-300 px-3 py-2">
+        <option value="departure">Earliest</option>
+        <option value="price">Cheapest</option>
+      </select>
+    </div>
+
+    <div class="flex items-end">
+      <button type="submit" class="w-full rounded bg-slate-900 px-4 py-2 text-white">Search</button>
+    </div>
+  </form>
+
+  @if (form.touched && form.hasError('sameCity')) {
+    <p class="text-sm text-red-600">From and to must be different.</p>
+  }
+
+  @switch (status()) {
+    @case ('idle') {
+      <p class="text-slate-600">Choose where you are going and when to see the buses.</p>
+    }
+    @case ('loading') {
+      <p class="text-slate-600" role="status">Searching…</p>
+    }
+    @case ('error') {
+      <p class="rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ errorText() }}</p>
+    }
+    @case ('done') {
+      @if (result(); as r) {
+        @if (r.items.length === 0) {
+          <p class="text-slate-600">No buses found for that day. Try another date.</p>
+        } @else {
+          <p class="text-sm text-slate-600">
+            {{ r.meta.total }} {{ r.meta.total === 1 ? 'bus' : 'buses' }} found
+          </p>
+          <ul class="space-y-3">
+            @for (trip of r.items; track trip.id) {
+              <li><app-trip-card [trip]="trip" /></li>
+            }
+          </ul>
+          @if (r.meta.totalPages > 1) {
+            <nav class="flex items-center justify-between" aria-label="Pages">
+              <button type="button" (click)="goToPage(r.meta.page - 1)" [disabled]="!r.meta.hasPrevious"
+                class="rounded border border-slate-300 px-3 py-1 disabled:opacity-40">Previous</button>
+              <span class="text-sm text-slate-600">Page {{ r.meta.page }} of {{ r.meta.totalPages }}</span>
+              <button type="button" (click)="goToPage(r.meta.page + 1)" [disabled]="!r.meta.hasNext"
+                class="rounded border border-slate-300 px-3 py-1 disabled:opacity-40">Next</button>
+            </nav>
+          }
+        }
+      }
+    }
+  }
+</section>
