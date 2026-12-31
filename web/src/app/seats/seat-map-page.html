@@ -24,6 +24,12 @@
             @if (notice()) {
               <p class="text-sm text-amber-700" role="status">{{ notice() }}</p>
             }
+
+            @if (selected().length > 0) {
+              <a [routerLink]="['/trips', d.trip.id, 'checkout']"
+                [queryParams]="{ seats: selected().join(',') }"
+                class="inline-block rounded bg-slate-900 px-4 py-2 text-white">Continue</a>
+            }
             <button type="button" (click)="refresh()"
               class="rounded border border-slate-300 px-3 py-1 text-sm">Refresh seats</button>
           </aside>

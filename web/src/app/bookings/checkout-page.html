@@ -1,0 +1,173 @@
+<section class="space-y-6">
+  <a [routerLink]="backLink" class="text-sm underline">← Back</a>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p class="text-slate-600" role="status">Loading checkout…</p>
+    }
+    @case ('error') {
+      <p class="rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ errorText() }}</p>
+    }
+    @default {
+      @if (data(); as d) {
+        <app-trip-card [trip]="d.tripSeats.trip" />
+
+        @if (status() === 'form') {
+          <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-6">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="boarding" class="mb-1 block text-sm text-slate-700">Boarding point</label>
+                <select id="boarding" formControlName="boardingStopId"
+                  class="w-full rounded border border-slate-300 px-3 py-2">
+                  <option value="">Select</option>
+                  @for (s of d.stops.boarding; track s.id) {
+                    <option [value]="s.id">{{ s.name }}</option>
+                  }
+                </select>
+                @if (form.controls.boardingStopId.touched && form.controls.boardingStopId.invalid) {
+                  <p class="mt-1 text-sm text-red-600">Choose a boarding point.</p>
+                }
+              </div>
+
+              <div>
+                <label for="dropping" class="mb-1 block text-sm text-slate-700">Dropping point</label>
+                <select id="dropping" formControlName="droppingStopId"
+                  class="w-full rounded border border-slate-300 px-3 py-2">
+                  <option value="">Select</option>
+                  @for (s of d.stops.dropping; track s.id) {
+                    <option [value]="s.id">{{ s.name }}</option>
+                  }
+                </select>
+                @if (form.controls.droppingStopId.touched && form.controls.droppingStopId.invalid) {
+                  <p class="mt-1 text-sm text-red-600">Choose a dropping point.</p>
+                }
+              </div>
+            </div>
+
+            <div formArrayName="passengers" class="space-y-4">
+              @for (group of passengers.controls; track $index; let i = $index) {
+                <fieldset [formGroupName]="i" class="grid gap-4 rounded border border-slate-200 p-4 sm:grid-cols-3">
+                  <legend class="px-1 text-sm font-medium text-slate-900">Passenger {{ i + 1 }} · Seat {{ d.seats[i] }}</legend>
+
+                  <div>
+                    <label [attr.for]="'name-' + i" class="mb-1 block text-sm text-slate-700">Name</label>
+                    <input [id]="'name-' + i" type="text" formControlName="name" autocomplete="off"
+                      class="w-full rounded border border-slate-300 px-3 py-2" />
+                    @if (group.controls.name.touched && group.controls.name.invalid) {
+                      <p class="mt-1 text-sm text-red-600">Enter the passenger's name.</p>
+                    }
+                  </div>
+
+                  <div>
+                    <label [attr.for]="'age-' + i" class="mb-1 block text-sm text-slate-700">Age</label>
+                    <input [id]="'age-' + i" type="text" inputmode="numeric" formControlName="age" autocomplete="off"
+                      class="w-full rounded border border-slate-300 px-3 py-2" />
+                    @if (group.controls.age.touched && group.controls.age.invalid) {
+                      <p class="mt-1 text-sm text-red-600">Enter an age from 1 to 120.</p>
+                    }
+                  </div>
+
+                  <div>
+                    <label [attr.for]="'gender-' + i" class="mb-1 block text-sm text-slate-700">Gender</label>
+                    <select [id]="'gender-' + i" formControlName="gender"
+                      class="w-full rounded border border-slate-300 px-3 py-2">
+                      <option value="">Select</option>
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                    @if (group.controls.gender.touched && group.controls.gender.invalid) {
+                      <p class="mt-1 text-sm text-red-600">Choose a gender.</p>
+                    }
+                  </div>
+                </fieldset>
+              }
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="contactEmail" class="mb-1 block text-sm text-slate-700">Contact email</label>
+                <input id="contactEmail" type="email" formControlName="contactEmail" autocomplete="email"
+                  class="w-full rounded border border-slate-300 px-3 py-2" />
+                @if (form.controls.contactEmail.touched && form.controls.contactEmail.invalid) {
+                  <p class="mt-1 text-sm text-red-600">Enter a valid email address.</p>
+                }
+              </div>
+
+              <div>
+                <label for="contactPhone" class="mb-1 block text-sm text-slate-700">Contact mobile</label>
+                <input id="contactPhone" type="tel" formControlName="contactPhone" autocomplete="tel"
+                  class="w-full rounded border border-slate-300 px-3 py-2" />
+                @if (form.controls.contactPhone.touched && form.controls.contactPhone.invalid) {
+                  <p class="mt-1 text-sm text-red-600">Enter a 10 digit Indian mobile number.</p>
+                }
+              </div>
+            </div>
+
+            @if (formError()) {
+              <p class="rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ formError() }}</p>
+            }
+
+            <div class="flex items-center justify-between">
+              <p class="text-lg font-semibold text-slate-900">Total {{ totalText() }}</p>
+              <button type="submit" [disabled]="submitting()"
+                class="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50">
+                {{ submitting() ? 'Holding seats…' : 'Hold seats for 10 minutes' }}
+              </button>
+            </div>
+          </form>
+        }
+
+        @if (status() === 'held') {
+          @if (booking(); as b) {
+            @if (expired()) {
+              <div class="space-y-3">
+                <p class="rounded bg-amber-50 px-3 py-2 text-sm text-amber-800" role="alert">
+                  Your seat hold has expired. The seats were released.
+                </p>
+                <a [routerLink]="backLink" class="inline-block rounded bg-slate-900 px-4 py-2 text-white">Choose seats again</a>
+              </div>
+            } @else {
+              <div class="space-y-3">
+                <p class="text-lg text-slate-900">
+                  Seats held for you:
+                  <span class="font-semibold" role="timer">{{ countdown() }}</span>
+                </p>
+                <ul class="text-sm text-slate-700">
+                  @for (p of b.passengers; track p.seatLabel) {
+                    <li>{{ p.name }} · Seat {{ p.seatLabel }}</li>
+                  }
+                </ul>
+                <p class="text-lg font-semibold text-slate-900">Total {{ totalText() }}</p>
+                @if (formError()) {
+                  <p class="rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ formError() }}</p>
+                }
+                <button type="button" (click)="pay()" [disabled]="submitting()"
+                  class="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50">
+                  {{ submitting() ? 'Confirming…' : 'Pay ' + totalText() + ' (mock)' }}
+                </button>
+                <p class="text-xs text-slate-500">This is a demo. No real money is charged.</p>
+              </div>
+            }
+          }
+        }
+
+        @if (status() === 'confirmed') {
+          @if (booking(); as b) {
+            <div class="space-y-3">
+              <h2 class="text-2xl font-semibold text-slate-900">Booking confirmed</h2>
+              <p class="text-slate-700">Reference <strong>{{ b.reference }}</strong></p>
+              <ul class="text-sm text-slate-700">
+                @for (p of b.passengers; track p.seatLabel) {
+                  <li>{{ p.name }} · Seat {{ p.seatLabel }}</li>
+                }
+              </ul>
+              <p class="text-lg font-semibold text-slate-900">Total paid {{ totalText() }}</p>
+              <a routerLink="/" class="inline-block rounded bg-slate-900 px-4 py-2 text-white">Book another trip</a>
+            </div>
+          }
+        }
+      }
+    }
+  }
+</section>

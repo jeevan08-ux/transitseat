@@ -81,7 +81,7 @@ async function open(url: string, response?: Observable<TripSeats>) {
     [...root().querySelectorAll<HTMLButtonElement>('button')].find((b) =>
       b.textContent?.includes('Refresh'),
     );
-  return { fake, text, seat, click, refreshButton };
+  return { fake, text, seat, click, refreshButton, root  };
 }
 
 describe('SeatMapPage', () => {
@@ -139,5 +139,16 @@ describe('SeatMapPage', () => {
     const { fake, text } = await open('/trips/abc');
     expect(fake.calls).toHaveLength(0);
     expect(text()).toContain('Trip not found');
+  });
+
+    it('links to checkout with the chosen seats', async () => {
+    const { root, seat, click } = await open('/trips/7');
+    expect(root().querySelector('a[href*="checkout"]')).toBeNull();
+
+    click(seat('1A'));
+    click(seat('1B'));
+
+    const href = root().querySelector('a[href*="checkout"]')?.getAttribute('href') ?? '';
+    expect(decodeURIComponent(href)).toContain('/trips/7/checkout?seats=1A,1B');
   });
 });

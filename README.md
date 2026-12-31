@@ -72,6 +72,7 @@ A hold expires after 10 minutes. The expiry is checked again at payment time, so
 | Angular login and register pages, route guards, auth interceptor | Done, tested (endpoints pending) |
 | Angular trip search page and results list | Done, tested (API endpoint pending) |
 | Angular seat map page (up to 6 seats, running total, refresh) | Done, tested (API endpoint pending) |
+| Angular checkout (passenger form, hold countdown, mock payment) | Done, tested (API endpoints pending) |
 | Angular app | Planned |
 | Docker Compose, GitHub Actions CI, deployment | Planned |
 
