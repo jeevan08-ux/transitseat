@@ -3,14 +3,10 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../core/api.service';
 import { TripSearchQuery, TripSearchResult } from './trip.models';
 
+import { paramsFromQuery } from './trip-query';
+
 export function toQueryString(query: TripSearchQuery): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) {
-    if (value === undefined || value === null) continue;
-    const text = String(value).trim();
-    if (text !== '') params.set(key, text);
-  }
-  const text = params.toString();
+  const text = new URLSearchParams(paramsFromQuery(query)).toString();
   return text ? `?${text}` : '';
 }
 

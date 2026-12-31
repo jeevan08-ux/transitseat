@@ -1,4 +1,4 @@
-import { formatDuration,formatRupees,formatTime,istDateOffset,istToday,} from './trip-format';
+import { formatDuration,formatRupees,formatTime,istDateOffset,istToday, seatsLabel} from './trip-format';
 
 describe('formatTime', () => {
   it('shows India time for a UTC time', () => {
@@ -54,5 +54,19 @@ describe('India dates', () => {
 
   it('finds the last day the API will accept', () => {
     expect(istDateOffset(29, new Date('2026-12-16T05:00:00Z'))).toBe('2027-01-14');
+  });
+});
+
+describe('seatsLabel', () => {
+  it('shows how many seats are left', () => {
+    expect(seatsLabel(32)).toBe('32 seats left');
+  });
+
+  it('uses the singular for one seat', () => {
+    expect(seatsLabel(1)).toBe('1 seat left');
+  });
+
+  it('shows sold out at zero', () => {
+    expect(seatsLabel(0)).toBe('Sold out');
   });
 });

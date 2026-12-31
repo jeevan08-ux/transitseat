@@ -40,3 +40,8 @@ export function istToday(now: Date = new Date()): string {
 export function istDateOffset(days: number, now: Date = new Date()): string {
   return toIst(new Date(now.getTime() + days * DAY_MS)).toISOString().slice(0, 10);
 }
+
+export function seatsLabel(available: number): string {
+  if (available <= 0) return 'Sold out';
+  return available === 1 ? '1 seat left' : `${available} seats left`;
+}
