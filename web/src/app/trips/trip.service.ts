@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../core/api.service';
-import { TripSearchQuery, TripSearchResult } from './trip.models';
+import { TripSearchQuery, TripSearchResult, TripStops  } from './trip.models';
+
 
 import { paramsFromQuery } from './trip-query';
 
@@ -16,5 +17,9 @@ export class TripService {
 
   search(query: TripSearchQuery): Observable<TripSearchResult> {
     return this.api.get<TripSearchResult>(`/trips${toQueryString(query)}`);
+  }
+
+  stops(tripId: number): Observable<TripStops> {
+    return this.api.get<TripStops>(`/trips/${tripId}/stops`);
   }
 }
