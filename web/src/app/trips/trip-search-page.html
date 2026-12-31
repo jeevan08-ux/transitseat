@@ -76,7 +76,7 @@
           </p>
           <ul class="space-y-3">
             @for (trip of r.items; track trip.id) {
-              <li><app-trip-card [trip]="trip" /></li>
+              <li><app-trip-card [trip]="trip" [selectable]="true" /></li>
             }
           </ul>
           @if (r.meta.totalPages > 1) {

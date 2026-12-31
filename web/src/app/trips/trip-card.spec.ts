@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TripCard } from './trip-card';
 import { TripSummary } from './trip.models';
+import { provideRouter } from '@angular/router';
 
 const trip: TripSummary = {
   id: 1,
@@ -21,7 +22,19 @@ function render(overrides: Partial<TripSummary> = {}): string {
   return fixture.nativeElement.textContent;
 }
 
+function link(overrides: Partial<TripSummary> = {}, selectable = true): string | null {
+  const fixture = TestBed.createComponent(TripCard);
+  fixture.componentRef.setInput('trip', { ...trip, ...overrides });
+  fixture.componentRef.setInput('selectable', selectable);
+  fixture.detectChanges();
+  return (fixture.nativeElement as HTMLElement).querySelector('a')?.getAttribute('href') ?? null;
+}
+
 describe('TripCard', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  });
+
   it('shows the bus name and type', () => {
     const text = render();
     expect(text).toContain('Kovai Express');
@@ -44,5 +57,17 @@ describe('TripCard', () => {
     expect(render({ availableSeats: 32 })).toContain('32 seats left');
     expect(render({ availableSeats: 1 })).toContain('1 seat left');
     expect(render({ availableSeats: 0 })).toContain('Sold out');
+  });
+
+  it('links to the seat map when it can be selected', () => {
+    expect(link()).toContain('/trips/1');
+  });
+
+  it('shows no link unless it is selectable', () => {
+    expect(link({}, false)).toBeNull();
+  });
+
+  it('shows no link when the bus is sold out', () => {
+    expect(link({ availableSeats: 0 })).toBeNull();
   });
 });
