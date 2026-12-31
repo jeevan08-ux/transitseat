@@ -1,9 +1,11 @@
 import { Component, computed, input } from '@angular/core';
 import { formatDuration, formatRupees, formatTime, seatsLabel } from './trip-format';
 import { TripSummary } from './trip.models';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-trip-card',
+  imports: [RouterLink],
   template: `
     @let v = view();
     <article class="flex flex-wrap items-center justify-between gap-4 rounded border border-slate-200 p-4">
@@ -18,12 +20,17 @@ import { TripSummary } from './trip.models';
       <div class="text-right">
         <p class="text-lg font-semibold text-slate-900">{{ v.price }}</p>
         <p class="text-sm" [class.text-red-600]="v.soldOut" [class.text-slate-500]="!v.soldOut">{{ v.seats }}</p>
+        @if (selectable() && !v.soldOut) {
+          <a [routerLink]="['/trips', trip().id]"
+            class="mt-2 inline-block rounded bg-slate-900 px-3 py-1 text-sm text-white">Select seats</a>
+        }
       </div>
     </article>
   `,
 })
 export class TripCard {
   trip = input.required<TripSummary>();
+  selectable = input(false);
 
   protected view = computed(() => {
     const t = this.trip();
