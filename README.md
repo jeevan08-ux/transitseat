@@ -69,6 +69,7 @@ A hold expires after 10 minutes. The expiry is checked again at payment time, so
 | Booking service logic (hold, confirm, cancel, expiry) | Done, unit tested |
 | Seat hold, mock payment, booking, cancellation | Planned |
 | Hold expiry job, email sending | Planned |
+| Angular login and register pages, route guards, auth interceptor | Done, tested (endpoints pending) |
 | Angular app | Planned |
 | Docker Compose, GitHub Actions CI, deployment | Planned |
 
