@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController,provideHttpClientTesting,} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { API_URL } from '../core/api.service';
-import { TripSearchResult } from './trip.models';
+import { TripSearchResult, TripStops  } from './trip.models';
 import { TripService, toQueryString } from './trip.service';
 
 const result: TripSearchResult = {
@@ -68,6 +68,25 @@ describe('TripService', () => {
       .expectOne(`${API_URL}/trips?from=Coimbatore&to=Chennai&date=2026-12-20`)
       .flush(result);
     expect(received).toEqual(result);
+    http.verify();
+  });
+
+  it('loads the boarding and dropping points of a trip', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const service = TestBed.inject(TripService);
+    const http = TestBed.inject(HttpTestingController);
+    const stops: TripStops = {
+      boarding: [{ id: 2, name: 'Gandhipuram', offsetMinutes: -30 }],
+      dropping: [{ id: 3, name: 'Koyambedu', offsetMinutes: 0 }],
+    };
+
+    let received: TripStops | undefined;
+    service.stops(7).subscribe((s) => (received = s));
+
+    http.expectOne(`${API_URL}/trips/7/stops`).flush(stops);
+    expect(received).toEqual(stops);
     http.verify();
   });
 });

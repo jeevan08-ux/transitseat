@@ -36,3 +36,14 @@ export interface TripSearchResult {
   items: TripSummary[];
   meta: PageMeta;
 }
+
+export interface StopOption {
+  id: number;
+  name: string;
+  offsetMinutes: number;
+}
+
+export interface TripStops {
+  boarding: StopOption[];
+  dropping: StopOption[];
+}
